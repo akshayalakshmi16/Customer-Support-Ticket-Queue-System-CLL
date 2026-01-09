@@ -1,0 +1,121 @@
+class CLLNode {
+    Ticket ticket;
+    CLLNode next;
+
+    CLLNode(Ticket ticket) {
+        this.ticket = ticket;
+    }
+}
+
+class TicketQueueCLL {
+
+    private CLLNode tail;
+
+    /* Add Ticket (End of Queue) */
+    public void addTicket(int id, String name, String issue, String priority) {
+        CLLNode newNode = new CLLNode(new Ticket(id, name, issue, priority));
+
+        if (tail == null) {
+            tail = newNode;
+            tail.next = tail;
+            return;
+        }
+
+        newNode.next = tail.next;
+        tail.next = newNode;
+        tail = newNode;
+    }
+
+    /* Resolve Ticket */
+    public void resolveTicket() {
+        if (tail == null) {
+            System.out.println("No tickets to resolve");
+            return;
+        }
+
+        if (tail.next == tail) {
+            System.out.println("Resolved Ticket ID: " + tail.ticket.ticketId);
+            tail = null;
+            return;
+        }
+
+        System.out.println("Resolved Ticket ID: " + tail.next.ticket.ticketId);
+        tail.next = tail.next.next;
+    }
+
+    /* Escalate Ticket */
+    public void escalateTicket(int ticketId) {
+        if (tail == null) return;
+
+        CLLNode prev = tail;
+        CLLNode current = tail.next;
+
+        do {
+            if (current.ticket.ticketId == ticketId) {
+                if (current == tail.next) return;
+
+                prev.next = current.next;
+                current.next = tail.next;
+                tail.next = current;
+                return;
+            }
+            prev = current;
+            current = current.next;
+        } while (current != tail.next);
+    }
+
+    /* Cancel Ticket */
+    public void cancelTicket(int ticketId) {
+        if (tail == null) return;
+
+        CLLNode prev = tail;
+        CLLNode current = tail.next;
+
+        do {
+            if (current.ticket.ticketId == ticketId) {
+                if (current == tail && current == tail.next) {
+                    tail = null;
+                } else {
+                    prev.next = current.next;
+                    if (current == tail) tail = prev;
+                }
+                return;
+            }
+            prev = current;
+            current = current.next;
+        } while (current != tail.next);
+    }
+
+    /* Find Ticket Position */
+    public int findTicket(int ticketId) {
+        if (tail == null) return -1;
+
+        int pos = 1;
+        CLLNode current = tail.next;
+
+        do {
+            if (current.ticket.ticketId == ticketId)
+                return pos;
+            current = current.next;
+            pos++;
+        } while (current != tail.next);
+
+        return -1;
+    }
+
+    /* List Tickets */
+    public void listTickets() {
+        if (tail == null) {
+            System.out.println("No tickets");
+            return;
+        }
+
+        CLLNode current = tail.next;
+        do {
+            Ticket t = current.ticket;
+            System.out.println(t.ticketId + " | " + t.customerName +
+                    " | " + t.issueDescription + " | " + t.priority);
+            current = current.next;
+        } while (current != tail.next);
+    }
+}
